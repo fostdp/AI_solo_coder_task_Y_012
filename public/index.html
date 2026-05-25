@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>肌肉纤维收缩模拟器</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>💪 肌肉纤维收缩模拟器</h1>
+      <p class="subtitle">基于滑动丝模型的肌节收缩可视化</p>
+    </header>
+
+    <div class="main-content">
+      <div class="canvas-container">
+        <canvas id="muscleCanvas" width="900" height="400"></canvas>
+        <div class="status-bar">
+          <span id="sarcomereLength">肌节长度: 2.2 μm</span>
+          <span id="calciumLevel">钙离子浓度: 0.1 μM</span>
+          <span id="forceOutput">收缩力: 0 N</span>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="control-group">
+          <h3>⚡ 动作电位</h3>
+          <button id="stimulateBtn" class="btn btn-primary">触发动作电位</button>
+          <button id="releaseBtn" class="btn btn-secondary">肌肉舒张</button>
+        </div>
+
+        <div class="control-group">
+          <h3>🧪 钙离子浓度</h3>
+          <div class="slider-container">
+            <label>Ca²⁺ 浓度</label>
+            <input type="range" id="calciumSlider" min="0" max="100" value="10">
+            <span id="calciumValue">0.1 μM</span>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <h3>⚙️ 收缩参数</h3>
+          <div class="slider-container">
+            <label>横桥循环速率</label>
+            <input type="range" id="cycleSpeed" min="1" max="10" value="5">
+            <span id="cycleSpeedValue">5x</span>
+          </div>
+          <div class="slider-container">
+            <label>最大缩短速度</label>
+            <input type="range" id="shorteningSpeed" min="1" max="10" value="5">
+            <span id="shorteningSpeedValue">5x</span>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <h3>📊 力学曲线</h3>
+          <button id="saveCurveBtn" class="btn btn-success">保存力学曲线</button>
+          <button id="viewRecordsBtn" class="btn btn-info">查看历史记录</button>
+        </div>
+
+        <div class="info-panel">
+          <h4>📖 说明</h4>
+          <ul>
+            <li><strong>粗丝（肌球蛋白）:</strong> 紫色，带横桥</li>
+            <li><strong>细丝（肌动蛋白）:</strong> 橙色</li>
+            <li><strong>Z盘:</strong> 绿色垂直线</li>
+            <li><strong>M线:</strong> 蓝色中心线</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-container">
+      <h3>📈 实时力学曲线</h3>
+      <canvas id="chartCanvas" width="900" height="200"></canvas>
+    </div>
+
+    <div id="recordsModal" class="modal">
+      <div class="modal-content">
+        <span class="close">&times;</span>
+        <h3>历史收缩记录</h3>
+        <div id="recordsList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

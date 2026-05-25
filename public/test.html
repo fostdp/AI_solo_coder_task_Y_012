@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>肌肉收缩模拟器 - 测试套件</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .test-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .test-section {
+      background: #0f0f23;
+      border-radius: 15px;
+      padding: 25px;
+      margin-bottom: 20px;
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+    }
+    .test-section h3 {
+      color: #48dbfb;
+      margin-bottom: 15px;
+      font-size: 1.3em;
+    }
+    .test-result {
+      background: #16213e;
+      border-radius: 10px;
+      padding: 15px;
+      margin-top: 15px;
+      font-family: 'Courier New', monospace;
+      font-size: 0.9em;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+    .test-pass { color: #26de81; }
+    .test-fail { color: #fc5c65; }
+    .test-info { color: #fed330; }
+    .btn-test {
+      background: linear-gradient(90deg, #48dbfb, #0abde3);
+      color: #1a1a2e;
+      padding: 12px 30px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1em;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin-right: 10px;
+      margin-bottom: 10px;
+    }
+    .btn-test:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 20px rgba(72, 219, 251, 0.4);
+    }
+    .btn-test:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .progress-bar {
+      width: 100%;
+      height: 10px;
+      background: #1a1a2e;
+      border-radius: 5px;
+      margin: 10px 0;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #26de81, #20bf6b);
+      width: 0%;
+      transition: width 0.3s;
+    }
+    canvas {
+      background: #1a1a2e;
+      border-radius: 10px;
+      margin-top: 15px;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-top: 15px;
+    }
+    .stat-card {
+      background: #1a1a2e;
+      padding: 15px;
+      border-radius: 10px;
+      text-align: center;
+    }
+    .stat-value {
+      font-size: 1.8em;
+      font-weight: bold;
+      color: #48dbfb;
+    }
+    .stat-label {
+      color: #a0a0a0;
+      font-size: 0.9em;
+      margin-top: 5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="test-container">
+    <header>
+      <h1>🧪 肌肉收缩模拟器 - 测试套件</h1>
+      <p class="subtitle">验证关键生物物理特性</p>
+    </header>
+
+    <div class="test-section">
+      <h3>📊 测试1: 钙离子浓度-收缩力S型曲线</h3>
+      <p style="color: #a0a0a0; margin-bottom: 15px;">
+        验证钙离子浓度与肌节收缩力之间的S型（Hill方程）关系。
+        理论：Ca²⁺ 对肌动蛋白的激活具有协同性，应呈现S型曲线。
+      </p>
+      <button class="btn-test" onclick="runCalciumTest()">运行钙离子测试</button>
+      <div class="progress-bar"><div class="progress-fill" id="calcium-progress"></div></div>
+      <canvas id="calciumChart" width="800" height="300"></canvas>
+      <div class="test-result" id="calcium-result"></div>
+    </div>
+
+    <div class="test-section">
+      <h3>🔬 测试2: 横桥循环步骤比例分析</h3>
+      <p style="color: #a0a0a0; margin-bottom: 15px;">
+        统计ATP充足和ATP不足条件下，横桥各状态（附着、动力冲程、脱离、复位）的时间占比。
+      </p>
+      <button class="btn-test" onclick="runCrossbridgeTest()">运行横桥测试</button>
+      <div class="progress-bar"><div class="progress-fill" id="crossbridge-progress"></div></div>
+      <canvas id="crossbridgeChart" width="800" height="300"></canvas>
+      <div class="test-result" id="crossbridge-result"></div>
+    </div>
+
+    <div class="test-section">
+      <h3>💾 测试3: 多肌节并联动画内存占用</h3>
+      <p style="color: #a0a0a0; margin-bottom: 15px;">
+        测试1、10、50、100个肌节并行渲染时的内存占用和FPS性能。
+      </p>
+      <button class="btn-test" onclick="runMemoryTest()">运行内存测试</button>
+      <div class="progress-bar"><div class="progress-fill" id="memory-progress"></div></div>
+      <canvas id="memoryChart" width="800" height="300"></canvas>
+      <div class="stats-grid" id="memory-stats"></div>
+      <div class="test-result" id="memory-result"></div>
+    </div>
+
+    <div class="test-section">
+      <h3>📡 测试4: 后端力学曲线存储采样率验证</h3>
+      <p style="color: #a0a0a0; margin-bottom: 15px;">
+        验证后端存储力学曲线的数据完整性、采样率和格式正确性。
+      </p>
+      <button class="btn-test" onclick="runBackendTest()">运行后端测试</button>
+      <div class="progress-bar"><div class="progress-fill" id="backend-progress"></div></div>
+      <div class="test-result" id="backend-result"></div>
+    </div>
+
+    <div class="test-section">
+      <h3>🔧 工程化功能验证测试</h3>
+      <p style="color: #a0a0a0; margin-bottom: 15px;">
+        验证后端自适应采样、前端帧率同步等工程化功能
+      </p>
+      <button class="btn-test" onclick="runBugFixValidation()">运行架构验证测试</button>
+      <div class="progress-bar"><div class="progress-fill" id="bugfix-progress"></div></div>
+      <div class="test-result" id="bugfix-result"></div>
+    </div>
+
+    <div class="test-section">
+      <h3>📊 自适应采样质量验证</h3>
+      <p style="color: #a0a0a0; margin-bottom: 15px;">
+        测试后端高级采样算法的拐点捕获率、压缩率和重构质量
+      </p>
+      <button class="btn-test" onclick="runSamplingQualityTest()">运行采样质量测试</button>
+      <div class="progress-bar"><div class="progress-fill" id="sampling-progress"></div></div>
+      <canvas id="samplingChart" width="800" height="300"></canvas>
+      <div class="test-result" id="sampling-result"></div>
+    </div>
+
+    <div class="test-section">
+      <h3>⏱️ 帧率同步性能测试</h3>
+      <p style="color: #a0a0a0; margin-bottom: 15px;">
+        验证前端时间步长限制、帧率稳定性和最大步数保护机制
+      </p>
+      <button class="btn-test" onclick="runFrameSyncTest()">运行帧率同步测试</button>
+      <div class="progress-bar"><div class="progress-fill" id="framesync-progress"></div></div>
+      <div class="test-result" id="framesync-result"></div>
+    </div>
+
+    <div class="test-section">
+      <h3>🏃 运行所有测试</h3>
+      <button class="btn-test" style="background: linear-gradient(90deg, #a55eea, #8854d0); color: white;" onclick="runAllTests()">运行全部测试</button>
+      <button class="btn-test" style="background: linear-gradient(90deg, #fd9644, #feca57); color: #1a1a2e;" onclick="generateReport()">生成测试报告</button>
+      <div class="test-result" id="all-result"></div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script src="tests.js"></script>
+</body>
+</html>
